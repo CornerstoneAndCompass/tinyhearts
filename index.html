@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tiny Hearts Education</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ========== RESET & BASE ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --pink: #E8A0BF;
+  --pink-light: #F5D5E0;
+  --pink-dark: #C77DA3;
+  --rose: #D4697A;
+  --peach: #F5C6AA;
+  --cream: #FFF8F0;
+  --sage: #B5C5A3;
+  --sage-dark: #8FA87A;
+  --navy: #2C3E50;
+  --charcoal: #333;
+  --gray: #888;
+  --gray-light: #E8E8E8;
+  --white: #FFFFFF;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --safe-top: 54px;
+  --safe-bottom: 34px;
+  --tab-height: 64px;
+}
+
+html, body {
+  font-family: 'DM Sans', -apple-system, sans-serif;
+  background: #1a1a2e;
+  color: var(--charcoal);
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ========== PHONE FRAME ========== */
+.phone-frame {
+  width: 393px;
+  height: 852px;
+  background: var(--white);
+  border-radius: 48px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 0 0 3px #222, 0 0 0 6px #444, 0 20px 60px rgba(0,0,0,0.5);
+}
+
+/* Status Bar */
+.status-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--safe-top);
+  z-index: 1000;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 32px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--charcoal);
+  background: var(--white);
+}
+.status-bar.dark { color: var(--white); background: transparent; }
+.dynamic-island {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 126px;
+  height: 36px;
+  background: #000;
+  border-radius: 20px;
+  z-index: 1001;
+}
+.status-icons { display: flex; gap: 5px; align-items: center; }
+.status-icons svg { width: 16px; height: 12px; }
+
+/* Home Indicator */
+.home-indicator {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 134px;
+  height: 5px;
+  background: #000;
+  border-radius: 3px;
+  z-index: 1000;
+}
+
+/* ========== SCREEN CONTAINER ========== */
+.screen-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+
+.screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-top: var(--safe-top);
+  padding-bottom: calc(var(--tab-height) + var(--safe-bottom));
+  background: var(--white);
+  transform: translateX(100%);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  -webkit-overflow-scrolling: touch;
+}
+.screen.active { transform: translateX(0); z-index: 10; }
+.screen.beneath { transform: translateX(-30%); z-index: 5; }
+
+/* Hide scrollbar */
+.screen::-webkit-scrollbar { display: none; }
+.screen { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ========== TAB BAR ========== */
+.tab-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--tab-height) + var(--safe-bottom));
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 0.5px solid var(--gray-light);
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding-top: 8px;
+  z-index: 100;
+}
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  border: none;
+  background: none;
+  padding: 4px 12px;
+}
+.tab-item svg { width: 24px; height: 24px; color: var(--gray); transition: color 0.2s; }
+.tab-item span { font-size: 10px; color: var(--gray); font-weight: 500; transition: color 0.2s; }
+.tab-item.active svg { color: var(--rose); }
+.tab-item.active span { color: var(--rose); font-weight: 600; }
+
+/* ========== COMMON COMPONENTS ========== */
+.section-padding { padding: 0 20px; }
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 16px;
+}
+.section-subtitle {
+  font-size: 13px;
+  color: var(--gray);
+  margin-top: -12px;
+  margin-bottom: 16px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border-radius: 50px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: scale(0.96); }
+.btn-primary { background: var(--rose); color: var(--white); }
+.btn-primary:hover { background: var(--pink-dark); }
+.btn-secondary { background: var(--pink-light); color: var(--rose); }
+.btn-outline { background: transparent; border: 1.5px solid var(--rose); color: var(--rose); }
+.btn-sage { background: var(--sage); color: var(--white); }
+.btn-full { width: 100%; }
+.btn-sm { padding: 10px 20px; font-size: 13px; }
+
+/* Cards */
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: transform 0.2s;
+}
+.card:active { transform: scale(0.98); }
+
+/* Badge */
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.badge-pink { background: var(--pink-light); color: var(--rose); }
+.badge-sage { background: #E8F0E0; color: var(--sage-dark); }
+.badge-peach { background: #FDE8D8; color: #C47A4A; }
+
+/* Nav Header */
+.nav-header {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+  gap: 12px;
+}
+.nav-back {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-back svg { width: 20px; height: 20px; color: var(--charcoal); }
+.nav-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--navy);
+  flex: 1;
+}
+
+/* ========== HOME SCREEN ========== */
+.home-hero {
+  background: linear-gradient(135deg, var(--pink-light) 0%, var(--peach) 100%);
+  padding: 24px 20px 32px;
+  position: relative;
+  overflow: hidden;
+}
+.home-hero::after {
+  content: '';
+  position: absolute;
+  bottom: -20px;
+  right: -20px;
+  width: 120px;
+  height: 120px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 50%;
+}
+.greeting { font-size: 14px; color: var(--rose); font-weight: 500; margin-bottom: 4px; }
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+.hero-sub { font-size: 14px; color: var(--charcoal); opacity: 0.7; line-height: 1.5; }
+.hero-stats {
+  display: flex;
+  gap: 24px;
+  margin-top: 20px;
+}
+.stat { text-align: center; }
+.stat-num { font-size: 22px; font-weight: 700; color: var(--rose); }
+.stat-label { font-size: 10px; color: var(--gray); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+/* Course Cards */
+.course-scroll {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 0 20px 8px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.course-scroll::-webkit-scrollbar { display: none; }
+.course-card {
+  min-width: 200px;
+  scroll-snap-align: start;
+  cursor: pointer;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+.course-card-img {
+  height: 120px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+}
+.course-card-body { padding: 12px; }
+.course-card-title { font-weight: 600; font-size: 14px; color: var(--navy); margin-bottom: 4px; line-height: 1.3; }
+.course-card-meta { font-size: 12px; color: var(--gray); margin-bottom: 8px; }
+.course-card-price { display: flex; align-items: center; gap: 6px; }
+.price-current { font-weight: 700; color: var(--rose); font-size: 16px; }
+.price-original { font-size: 12px; color: var(--gray); text-decoration: line-through; }
+
+/* Quick Actions */
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding: 20px;
+}
+.quick-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.quick-action-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+.quick-action span { font-size: 11px; color: var(--charcoal); font-weight: 500; text-align: center; }
+
+/* Testimonial */
+.testimonial-card {
+  margin: 0 20px;
+  padding: 20px;
+  background: var(--cream);
+  border-radius: var(--radius);
+  position: relative;
+}
+.testimonial-card::before {
+  content: '"';
+  font-family: 'Playfair Display', serif;
+  font-size: 60px;
+  color: var(--pink);
+  position: absolute;
+  top: 0;
+  left: 16px;
+  line-height: 1;
+}
+.testimonial-text { font-size: 14px; line-height: 1.6; color: var(--charcoal); padding-top: 24px; font-style: italic; }
+.testimonial-author { font-size: 12px; color: var(--rose); font-weight: 600; margin-top: 12px; }
+
+/* Bundle cards */
+.bundle-card {
+  margin: 0 20px 12px;
+  padding: 16px;
+  background: linear-gradient(135deg, #FDF2F8 0%, #FFF5EB 100%);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+}
+.bundle-icon { font-size: 32px; min-width: 48px; text-align: center; }
+.bundle-info { flex: 1; }
+.bundle-name { font-weight: 600; font-size: 14px; color: var(--navy); margin-bottom: 2px; }
+.bundle-desc { font-size: 12px; color: var(--gray); }
+.bundle-price { font-weight: 700; color: var(--rose); font-size: 15px; }
+
+/* ========== COURSES LIST SCREEN ========== */
+.courses-filter {
+  display: flex;
+  gap: 8px;
+  padding: 12px 20px;
+  overflow-x: auto;
+}
+.courses-filter::-webkit-scrollbar { display: none; }
+.filter-chip {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1.5px solid var(--gray-light);
+  background: var(--white);
+  color: var(--charcoal);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.filter-chip.active { background: var(--rose); color: var(--white); border-color: var(--rose); }
+
+.course-list-card {
+  margin: 0 20px 14px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  background: var(--white);
+}
+.course-list-img {
+  height: 140px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 50px;
+}
+.course-list-img .badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+.course-list-body { padding: 14px 16px; }
+.course-list-title { font-weight: 600; font-size: 16px; color: var(--navy); margin-bottom: 4px; }
+.course-list-desc { font-size: 13px; color: var(--gray); line-height: 1.4; margin-bottom: 10px; }
+.course-list-footer { display: flex; justify-content: space-between; align-items: center; }
+.course-list-rating { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--charcoal); }
+.star { color: #F5A623; }
+
+/* ========== COURSE DETAIL SCREEN ========== */
+.course-detail-hero {
+  height: 220px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 80px;
+}
+.course-detail-hero .nav-back {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  background: rgba(255,255,255,0.9);
+  z-index: 10;
+}
+.course-detail-content { padding: 20px; }
+.course-detail-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+.course-detail-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.rating-stars { color: #F5A623; font-size: 14px; }
+.rating-text { font-size: 13px; color: var(--gray); }
+.course-detail-desc { font-size: 14px; color: var(--charcoal); line-height: 1.6; margin-bottom: 20px; }
+
+.course-features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: var(--cream);
+  border-radius: var(--radius-sm);
+}
+.feature-icon { font-size: 20px; min-width: 28px; text-align: center; }
+.feature-text { font-size: 12px; color: var(--charcoal); font-weight: 500; line-height: 1.3; }
+
+.course-modules { margin-bottom: 24px; }
+.module-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--gray-light);
+  cursor: default;
+}
+.module-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--pink-light);
+  color: var(--rose);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.module-info { flex: 1; }
+.module-title { font-weight: 600; font-size: 14px; color: var(--navy); }
+.module-meta { font-size: 12px; color: var(--gray); margin-top: 2px; }
+.module-lock { color: var(--gray-light); font-size: 18px; }
+
+/* Purchase section */
+.purchase-bar {
+  padding: 16px 20px;
+  background: var(--white);
+  border-top: 1px solid var(--gray-light);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  bottom: 0;
+}
+.purchase-price { flex: 1; }
+
+/* ========== CART / CHECKOUT SCREEN ========== */
+.checkout-item {
+  display: flex;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--gray-light);
+  align-items: center;
+}
+.checkout-item-img {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+}
+.checkout-item-info { flex: 1; }
+.checkout-item-name { font-weight: 600; font-size: 14px; color: var(--navy); }
+.checkout-item-desc { font-size: 12px; color: var(--gray); margin-top: 2px; }
+.checkout-item-price { font-weight: 700; color: var(--rose); font-size: 15px; }
+.checkout-remove {
+  background: none; border: none; color: var(--gray); font-size: 18px;
+  cursor: pointer; padding: 4px;
+}
+
+.checkout-summary {
+  margin: 20px;
+  padding: 20px;
+  background: var(--cream);
+  border-radius: var(--radius);
+}
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 14px;
+  color: var(--charcoal);
+}
+.summary-row.total {
+  font-weight: 700;
+  font-size: 18px;
+  border-top: 1.5px solid var(--gray-light);
+  padding-top: 12px;
+  margin-top: 8px;
+  color: var(--navy);
+}
+.summary-row.total .price { color: var(--rose); }
+
+/* Success overlay */
+.success-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(255,255,255,0.97);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 40px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.success-overlay.show { opacity: 1; pointer-events: all; }
+.success-check {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--sage);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  margin-bottom: 20px;
+  animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes popIn { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+.success-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+.success-text { font-size: 14px; color: var(--gray); line-height: 1.5; margin-bottom: 24px; }
+
+/* ========== LEARN SCREEN ========== */
+.learn-progress-card {
+  margin: 16px 20px;
+  padding: 20px;
+  background: linear-gradient(135deg, var(--rose) 0%, var(--pink-dark) 100%);
+  border-radius: var(--radius);
+  color: var(--white);
+}
+.learn-progress-title { font-size: 13px; opacity: 0.8; margin-bottom: 4px; }
+.learn-progress-course { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+.progress-bar-bg {
+  height: 6px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--white);
+  border-radius: 3px;
+  transition: width 0.5s;
+}
+.progress-text { font-size: 12px; opacity: 0.8; }
+
+.enrolled-course {
+  display: flex;
+  gap: 14px;
+  padding: 14px 20px;
+  cursor: pointer;
+  align-items: center;
+  border-bottom: 1px solid var(--gray-light);
+}
+.enrolled-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+}
+.enrolled-info { flex: 1; }
+.enrolled-name { font-weight: 600; font-size: 14px; color: var(--navy); }
+.enrolled-meta { font-size: 12px; color: var(--gray); margin-top: 2px; }
+.enrolled-progress {
+  height: 4px;
+  background: var(--gray-light);
+  border-radius: 2px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+.enrolled-progress-fill {
+  height: 100%;
+  background: var(--sage);
+  border-radius: 2px;
+}
+.enrolled-arrow { color: var(--gray); font-size: 16px; }
+
+/* ========== LESSON SCREEN ========== */
+.lesson-video {
+  width: 100%;
+  height: 200px;
+  background: #1a1a2e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.play-btn {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s;
+  border: none;
+}
+.play-btn:hover { transform: scale(1.1); }
+.play-btn svg { width: 24px; height: 24px; color: var(--rose); margin-left: 3px; }
+.video-duration {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: rgba(0,0,0,0.6);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.lesson-content { padding: 20px; }
+.lesson-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 4px;
+}
+.lesson-module-name { font-size: 13px; color: var(--rose); font-weight: 500; margin-bottom: 16px; }
+
+.lesson-text { font-size: 14px; color: var(--charcoal); line-height: 1.7; margin-bottom: 16px; }
+.lesson-text h4 { font-size: 16px; color: var(--navy); margin: 16px 0 8px; }
+.lesson-text ul { padding-left: 20px; margin: 8px 0; }
+.lesson-text li { margin-bottom: 6px; }
+
+.lesson-nav {
+  display: flex;
+  gap: 12px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--gray-light);
+}
+.lesson-nav .btn { flex: 1; }
+
+/* Lesson list in module */
+.lesson-list-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--gray-light);
+  cursor: pointer;
+}
+.lesson-check {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--gray-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+.lesson-check.done { background: var(--sage); border-color: var(--sage); color: white; }
+.lesson-check.current { border-color: var(--rose); }
+.lesson-list-info { flex: 1; }
+.lesson-list-title { font-size: 14px; color: var(--navy); font-weight: 500; }
+.lesson-list-dur { font-size: 12px; color: var(--gray); margin-top: 2px; }
+
+/* ========== PROFILE SCREEN ========== */
+.profile-header {
+  text-align: center;
+  padding: 24px 20px;
+  background: linear-gradient(135deg, var(--pink-light) 0%, var(--cream) 100%);
+}
+.profile-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--rose);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0 auto 12px;
+  font-family: 'Playfair Display', serif;
+}
+.profile-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.profile-email { font-size: 13px; color: var(--gray); margin-top: 4px; }
+
+.profile-stats-row {
+  display: flex;
+  justify-content: space-around;
+  padding: 20px;
+  border-bottom: 1px solid var(--gray-light);
+}
+.profile-stat { text-align: center; }
+.profile-stat-num { font-size: 24px; font-weight: 700; color: var(--rose); }
+.profile-stat-label { font-size: 11px; color: var(--gray); margin-top: 2px; }
+
+.profile-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--gray-light);
+  cursor: pointer;
+}
+.profile-menu-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.profile-menu-text { flex: 1; font-size: 15px; color: var(--charcoal); }
+.profile-menu-arrow { color: var(--gray); }
+
+/* ========== PRODUCTS SCREEN ========== */
+.product-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0 20px;
+}
+.product-card {
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  background: var(--white);
+}
+.product-card-img {
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+}
+.product-card-body { padding: 10px; }
+.product-card-name { font-weight: 600; font-size: 12px; color: var(--navy); line-height: 1.3; }
+.product-card-price { font-size: 13px; font-weight: 700; color: var(--rose); margin-top: 4px; }
+
+/* ========== QUIZ SCREEN ========== */
+.quiz-intro {
+  text-align: center;
+  padding: 40px 20px;
+}
+.quiz-intro-icon { font-size: 60px; margin-bottom: 16px; }
+.quiz-question {
+  padding: 24px 20px;
+  text-align: center;
+}
+.quiz-q-num { font-size: 12px; color: var(--rose); font-weight: 600; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+.quiz-q-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 24px;
+  line-height: 1.4;
+}
+.quiz-option {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  margin-bottom: 10px;
+  border: 1.5px solid var(--gray-light);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  font-size: 14px;
+  color: var(--charcoal);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.quiz-option:hover { border-color: var(--pink); background: var(--cream); }
+.quiz-option.selected { border-color: var(--rose); background: var(--pink-light); color: var(--rose); font-weight: 600; }
+
+/* Toast */
+.toast {
+  position: absolute;
+  top: 70px;
+  left: 20px;
+  right: 20px;
+  background: var(--navy);
+  color: var(--white);
+  padding: 14px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 300;
+  transform: translateY(-20px);
+  opacity: 0;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* Spacer */
+.spacer { height: 20px; }
+.spacer-lg { height: 32px; }
+
+/* ========== ANIMATIONS ========== */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeInUp 0.4s ease-out; }
+
+/* Pulse for live elements */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.pulse { animation: pulse 2s infinite; }
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <!-- Dynamic Island -->
+  <div class="dynamic-island"></div>
+
+  <!-- Status Bar -->
+  <div class="status-bar" id="statusBar">
+    <span id="statusTime">9:41</span>
+    <div class="status-icons">
+      <svg viewBox="0 0 18 12"><path d="M1 6.5C3.5 2 7 0 10 0s5.5 1.5 8 6.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M4 8C5.5 5.5 7.5 4 10 4s4 1.5 6 4" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="10" cy="10" r="1.5" fill="currentColor"/></svg>
+      <svg viewBox="0 0 18 12"><rect x="0" y="1" width="3" height="10" rx="0.5" fill="currentColor" opacity="0.3"/><rect x="4.5" y="1" width="3" height="10" rx="0.5" fill="currentColor" opacity="0.5"/><rect x="9" y="1" width="3" height="10" rx="0.5" fill="currentColor" opacity="0.7"/><rect x="13.5" y="1" width="3" height="10" rx="0.5" fill="currentColor"/></svg>
+      <svg viewBox="0 0 28 14"><rect x="0" y="1" width="24" height="12" rx="3" stroke="currentColor" stroke-width="1.2" fill="none"/><rect x="2" y="3" width="17" height="8" rx="1.5" fill="currentColor"/><rect x="25" y="4.5" width="2.5" height="5" rx="1" fill="currentColor" opacity="0.4"/></svg>
+    </div>
+  </div>
+
+  <!-- Screen Container -->
+  <div class="screen-container" id="screenContainer">
+
+    <!-- HOME SCREEN -->
+    <div class="screen active" id="screen-home">
+      <div class="home-hero">
+        <p class="greeting">Hello there! 👋</p>
+        <h1 class="hero-title">Your Ally in Parenting</h1>
+        <p class="hero-sub">Empowering and guiding you through every moment with expert-led courses.</p>
+        <div class="hero-stats">
+          <div class="stat"><div class="stat-num">100K+</div><div class="stat-label">Parents</div></div>
+          <div class="stat"><div class="stat-num">2,000</div><div class="stat-label">Lives Saved</div></div>
+          <div class="stat"><div class="stat-num">4.7</div><div class="stat-label">Avg Rating</div></div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <button class="quick-action" onclick="showScreen('screen-courses')">
+          <div class="quick-action-icon" style="background: var(--pink-light);">📚</div>
+          <span>Courses</span>
+        </button>
+        <button class="quick-action" onclick="showScreen('screen-products')">
+          <div class="quick-action-icon" style="background: #E8F0E0;">🩹</div>
+          <span>Products</span>
+        </button>
+        <button class="quick-action" onclick="startQuiz()">
+          <div class="quick-action-icon" style="background: #FDE8D8;">🧭</div>
+          <span>Quiz</span>
+        </button>
+        <button class="quick-action" onclick="showScreen('screen-learn')">
+          <div class="quick-action-icon" style="background: #E8E0F0;">🎓</div>
+          <span>My Learning</span>
+        </button>
+      </div>
+
+      <!-- Featured Courses -->
+      <div class="section-padding" style="margin-bottom: 12px;">
+        <h2 class="section-title">Featured Courses</h2>
+      </div>
+      <div class="course-scroll" id="featuredScroll"></div>
+
+      <div class="spacer-lg"></div>
+
+      <!-- Bundles -->
+      <div class="section-padding" style="margin-bottom: 12px;">
+        <h2 class="section-title">Course Bundles</h2>
+        <p class="section-subtitle">Save when you bundle courses together</p>
+      </div>
+      <div id="bundlesList"></div>
+
+      <div class="spacer-lg"></div>
+
+      <!-- Testimonial -->
+      <div class="section-padding" style="margin-bottom: 12px;">
+        <h2 class="section-title">Little Life Saved</h2>
+      </div>
+      <div class="testimonial-card">
+        <p class="testimonial-text">Because of what I learned in the Tiny Hearts first aid course, I was able to act quickly when my daughter started choking. I never thought it would happen to us, but I was ready.</p>
+        <p class="testimonial-author">— Sarah, Melbourne Mum</p>
+      </div>
+
+      <div class="spacer-lg"></div>
+      <div class="spacer-lg"></div>
+    </div>
+
+    <!-- COURSES LIST SCREEN -->
+    <div class="screen" id="screen-courses">
+      <div class="nav-header">
+        <button class="nav-back" onclick="goBack()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <span class="nav-title">All Courses</span>
+      </div>
+      <div class="courses-filter">
+        <button class="filter-chip active" onclick="filterCourses('all', this)">All</button>
+        <button class="filter-chip" onclick="filterCourses('course', this)">Courses</button>
+        <button class="filter-chip" onclick="filterCourses('bundle', this)">Bundles</button>
+        <button class="filter-chip" onclick="filterCourses('ebook', this)">eBooks</button>
+      </div>
+      <div id="coursesList"></div>
+      <div class="spacer-lg"></div>
+    </div>
+
+    <!-- COURSE DETAIL SCREEN -->
+    <div class="screen" id="screen-course-detail">
+      <div id="courseDetailContent"></div>
+    </div>
+
+    <!-- CART/CHECKOUT SCREEN -->
+    <div class="screen" id="screen-cart">
+      <div class="nav-header">
+        <button class="nav-back" onclick="goBack()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <span class="nav-title">Checkout</span>
+      </div>
+      <div id="cartItems"></div>
+      <div id="cartSummary"></div>
+      <div style="padding: 0 20px 20px;">
+        <button class="btn btn-primary btn-full" onclick="completePurchase()">Complete Purchase</button>
+        <p style="text-align: center; margin-top: 10px; font-size: 12px; color: var(--gray);">Instant access after purchase</p>
+      </div>
+    </div>
+
+    <!-- LEARN SCREEN -->
+    <div class="screen" id="screen-learn">
+      <div class="nav-header" style="padding-top: 4px;">
+        <span class="nav-title" style="font-size: 24px;">My Learning</span>
+      </div>
+      <div id="learnContent"></div>
+      <div class="spacer-lg"></div>
+    </div>
+
+    <!-- COURSE LEARN SCREEN (lessons list) -->
+    <div class="screen" id="screen-course-learn">
+      <div id="courseLearnContent"></div>
+    </div>
+
+    <!-- LESSON SCREEN -->
+    <div class="screen" id="screen-lesson">
+      <div id="lessonContent"></div>
+    </div>
+
+    <!-- PRODUCTS SCREEN -->
+    <div class="screen" id="screen-products">
+      <div class="nav-header">
+        <button class="nav-back" onclick="goBack()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <span class="nav-title">Products</span>
+      </div>
+      <div class="section-padding" style="margin-bottom: 16px;">
+        <p style="font-size: 14px; color: var(--gray);">First aid & safety essentials for parents</p>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+      <div class="spacer-lg"></div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div class="screen" id="screen-quiz">
+      <div class="nav-header">
+        <button class="nav-back" onclick="goBack()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <span class="nav-title">Course Finder</span>
+      </div>
+      <div id="quizContent"></div>
+    </div>
+
+    <!-- PROFILE SCREEN -->
+    <div class="screen" id="screen-profile">
+      <div id="profileContent"></div>
+    </div>
+
+    <!-- ABOUT SCREEN -->
+    <div class="screen" id="screen-about">
+      <div class="nav-header">
+        <button class="nav-back" onclick="goBack()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <span class="nav-title">About Tiny Hearts</span>
+      </div>
+      <div style="padding: 20px;">
+        <div style="text-align: center; font-size: 48px; margin-bottom: 16px;">💕</div>
+        <h2 style="font-family: 'Playfair Display', serif; font-size: 22px; color: var(--navy); text-align: center; margin-bottom: 16px;">Our Story</h2>
+        <p style="font-size: 14px; color: var(--charcoal); line-height: 1.7; margin-bottom: 16px;">Tiny Hearts was founded by Nikki, a former paramedic, and her sister Rachel. Born from Nikki's frontline experience, where she saw how parental first aid knowledge could save lives.</p>
+        <p style="font-size: 14px; color: var(--charcoal); line-height: 1.7; margin-bottom: 24px;">Today, Tiny Hearts has empowered over 100,000 parents with the confidence and skills to handle emergencies and navigate parenthood. Our courses are developed by paramedics, midwives, paediatricians, and child health experts.</p>
+
+        <div style="background: var(--cream); padding: 20px; border-radius: var(--radius); margin-bottom: 20px;">
+          <h3 style="font-size: 16px; color: var(--navy); margin-bottom: 8px;">Our Mission</h3>
+          <p style="font-size: 14px; color: var(--charcoal); line-height: 1.6;">To empower parents and caregivers to navigate their journey with confidence — from pregnancy through to the early years and beyond.</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div style="text-align: center; padding: 16px; background: var(--pink-light); border-radius: var(--radius);">
+            <div style="font-size: 28px; font-weight: 700; color: var(--rose);">100K+</div>
+            <div style="font-size: 12px; color: var(--charcoal); margin-top: 4px;">Parents Empowered</div>
+          </div>
+          <div style="text-align: center; padding: 16px; background: #E8F0E0; border-radius: var(--radius);">
+            <div style="font-size: 28px; font-weight: 700; color: var(--sage-dark);">2,000</div>
+            <div style="font-size: 12px; color: var(--charcoal); margin-top: 4px;">Lives Saved</div>
+          </div>
+        </div>
+
+        <div class="spacer-lg"></div>
+        <p style="font-size: 12px; color: var(--gray); text-align: center;">Based in Australia 🇦🇺<br>Boon Wurrung Country</p>
+      </div>
+      <div class="spacer-lg"></div>
+    </div>
+
+    <!-- FAQ SCREEN -->
+    <div class="screen" id="screen-faq">
+      <div class="nav-header">
+        <button class="nav-back" onclick="goBack()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <span class="nav-title">FAQs</span>
+      </div>
+      <div style="padding: 0 20px;" id="faqContent"></div>
+      <div class="spacer-lg"></div>
+    </div>
+
+  </div>
+
+  <!-- Success Overlay -->
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-check">✓</div>
+    <h2 class="success-title">You're Enrolled!</h2>
+    <p class="success-text">Your courses are ready to go. Start learning right away and feel empowered in your parenting journey.</p>
+    <button class="btn btn-primary btn-full" onclick="goToLearning()">Start Learning Now</button>
+    <button class="btn btn-outline btn-full" style="margin-top: 10px;" onclick="closeSuccess()">Continue Browsing</button>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar">
+    <button class="tab-item active" onclick="switchTab('home')" id="tab-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="tab-item" onclick="switchTab('courses')" id="tab-courses">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+      <span>Courses</span>
+    </button>
+    <button class="tab-item" onclick="switchTab('learn')" id="tab-learn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/></svg>
+      <span>Learn</span>
+    </button>
+    <button class="tab-item" onclick="switchTab('profile')" id="tab-profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span>
+    </button>
+  </div>
+
+  <!-- Home Indicator -->
+  <div class="home-indicator"></div>
+</div>
+
+<script>
+// ========== DATA ==========
+const COURSES = [
+  {
+    id: 'first-aid',
+    name: 'Baby & Child First Aid',
+    shortName: 'First Aid',
+    price: 150,
+    originalPrice: null,
+    emoji: '🩺',
+    color: '#FDE8D8',
+    rating: 4.8,
+    reviews: 247,
+    badge: 'Best Seller',
+    badgeClass: 'badge-peach',
+    type: 'course',
+    desc: 'Comprehensive first aid training for infants and children. Learn CPR, choking response, anaphylaxis management, and emergency procedures from experienced paramedics.',
+    longDesc: 'This expert-led course covers everything you need to handle medical emergencies with your little ones. From CPR and choking first aid to burns, allergic reactions, and head injuries — learn the practical skills that could one day save your child\'s life.',
+    features: [
+      { icon: '📹', text: 'Video lessons with demonstrations' },
+      { icon: '♾️', text: 'Lifetime access' },
+      { icon: '👩‍⚕️', text: 'Taught by paramedics' },
+      { icon: '📋', text: '1:1 assessment included' },
+      { icon: '🎁', text: 'Bonus resources' },
+      { icon: '👶', text: 'Ages birth to 8 years' }
+    ],
+    modules: [
+      { title: 'Emergency Response Basics', lessons: 5, duration: '35 min' },
+      { title: 'CPR for Infants & Children', lessons: 6, duration: '45 min' },
+      { title: 'Choking First Aid', lessons: 4, duration: '30 min' },
+      { title: 'Anaphylaxis & Allergies', lessons: 5, duration: '35 min' },
+      { title: 'Burns, Bites & Stings', lessons: 6, duration: '40 min' },
+      { title: 'Falls, Fractures & Head Injuries', lessons: 5, duration: '35 min' },
+      { title: 'Febrile Seizures', lessons: 3, duration: '20 min' },
+      { title: 'Drowning & Water Safety', lessons: 4, duration: '25 min' },
+      { title: 'When to Call 000', lessons: 3, duration: '20 min' },
+      { title: 'Building Your First Aid Kit', lessons: 2, duration: '15 min' }
+    ]
+  },
+  {
+    id: 'antenatal',
+    name: 'Bump, Birth & Beyond',
+    shortName: 'Antenatal',
+    price: 50,
+    originalPrice: 99,
+    emoji: '🤰',
+    color: '#F5D5E0',
+    rating: 4.6,
+    reviews: 89,
+    badge: 'Sale',
+    badgeClass: 'badge-pink',
+    type: 'course',
+    desc: 'Complete antenatal course with 100+ modules covering pregnancy, birth, and early parenthood. Developed by midwives and doctors.',
+    longDesc: 'Prepare for a positive birth experience with this comprehensive antenatal course. Covering over 100 modules on pregnancy, labour, birth, and the early days of parenthood. Designed by experienced midwives and medical professionals, this course gives you unbiased, evidence-based information.',
+    features: [
+      { icon: '💯', text: '100+ video modules' },
+      { icon: '📝', text: 'Birth plan templates' },
+      { icon: '👩‍⚕️', text: 'Midwife & doctor led' },
+      { icon: '♾️', text: 'Lifetime access' },
+      { icon: '🤱', text: 'Breastfeeding guide' },
+      { icon: '💑', text: 'Partner inclusive' }
+    ],
+    modules: [
+      { title: 'Understanding Your Pregnancy', lessons: 8, duration: '55 min' },
+      { title: 'Nutrition & Exercise', lessons: 5, duration: '35 min' },
+      { title: 'Preparing for Labour', lessons: 7, duration: '50 min' },
+      { title: 'Pain Management Options', lessons: 6, duration: '40 min' },
+      { title: 'Types of Birth', lessons: 5, duration: '35 min' },
+      { title: 'Caesarean Section', lessons: 4, duration: '30 min' },
+      { title: 'The Fourth Trimester', lessons: 6, duration: '45 min' },
+      { title: 'Newborn Care Essentials', lessons: 7, duration: '50 min' },
+      { title: 'Breastfeeding & Feeding', lessons: 6, duration: '40 min' },
+      { title: 'Your Mental Health', lessons: 4, duration: '30 min' },
+      { title: 'Your Birth Plan', lessons: 3, duration: '20 min' }
+    ]
+  },
+  {
+    id: 'solids',
+    name: 'Introducing Solids',
+    shortName: 'Solids',
+    price: 35,
+    originalPrice: null,
+    emoji: '🥑',
+    color: '#E8F0E0',
+    rating: 4.6,
+    reviews: 57,
+    badge: null,
+    badgeClass: null,
+    type: 'course',
+    desc: 'Learn to confidently introduce solid foods with a 28-day plan. Covers textures, allergens, choking prevention and first tastes.',
+    longDesc: 'Starting solids is one of the most exciting (and nerve-wracking!) milestones. This course walks you through everything step by step — from first tastes and textures to managing allergen introduction and understanding choking vs. gagging.',
+    features: [
+      { icon: '📹', text: '13 video lessons' },
+      { icon: '📄', text: '7 downloadable resources' },
+      { icon: '📅', text: '28-day starting plan' },
+      { icon: '⚡', text: 'Instant access' },
+      { icon: '🥜', text: 'Allergen guide' },
+      { icon: '🍽️', text: 'Texture progression' }
+    ],
+    modules: [
+      { title: 'When to Start Solids', lessons: 3, duration: '20 min' },
+      { title: 'First Foods & First Tastes', lessons: 4, duration: '25 min' },
+      { title: 'Allergen Introduction', lessons: 3, duration: '20 min' },
+      { title: 'Textures & Progression', lessons: 3, duration: '20 min' },
+      { title: 'Choking vs Gagging', lessons: 2, duration: '15 min' },
+      { title: 'The 28-Day Plan', lessons: 4, duration: '30 min' },
+      { title: 'Mealtime Tips & Tricks', lessons: 3, duration: '20 min' }
+    ]
+  },
+  {
+    id: 'sickness',
+    name: 'Surviving Sickness',
+    shortName: 'Sickness',
+    price: 105,
+    originalPrice: 150,
+    emoji: '🌡️',
+    color: '#E0E8F5',
+    rating: 4.7,
+    reviews: 15,
+    badge: 'Sale',
+    badgeClass: 'badge-pink',
+    type: 'course',
+    desc: 'Navigate childhood illnesses with confidence. Co-hosted with a paediatrician covering fevers, rashes, gastro, and more.',
+    longDesc: 'Sickness in little ones can be terrifying. This course, co-hosted by a paediatrician, equips you with the knowledge to recognise symptoms, manage common illnesses, and know when professional help is needed. From fevers and rashes to respiratory infections and gastro.',
+    features: [
+      { icon: '👨‍⚕️', text: 'Paediatrician co-hosted' },
+      { icon: '📚', text: '7+ resources included' },
+      { icon: '♾️', text: 'Lifetime access' },
+      { icon: '⚡', text: 'Instant access' },
+      { icon: '🏥', text: 'When to see a doctor' },
+      { icon: '💊', text: 'Medication guides' }
+    ],
+    modules: [
+      { title: 'Understanding Fevers', lessons: 4, duration: '30 min' },
+      { title: 'Common Viral Infections', lessons: 5, duration: '35 min' },
+      { title: 'Rashes & Skin Conditions', lessons: 4, duration: '25 min' },
+      { title: 'Respiratory Issues', lessons: 5, duration: '35 min' },
+      { title: 'Gastro & Dehydration', lessons: 3, duration: '25 min' },
+      { title: 'Ear & Eye Infections', lessons: 3, duration: '20 min' },
+      { title: 'When to Seek Help', lessons: 4, duration: '30 min' },
+      { title: 'Home Remedies & Comfort', lessons: 3, duration: '20 min' }
+    ]
+  },
+  {
+    id: 'advocation',
+    name: 'Advocation eBook',
+    shortName: 'Advocation',
+    price: 20,
+    originalPrice: null,
+    emoji: '📖',
+    color: '#F0E0F5',
+    rating: 4.9,
+    reviews: 11,
+    badge: 'Popular',
+    badgeClass: 'badge-sage',
+    type: 'ebook',
+    desc: 'A 42-page guide to advocating for your child in healthcare settings. Learn the P.A.C.E. framework: Prepare, Ask, Challenge, Escalate.',
+    longDesc: 'Every parent deserves to feel empowered in healthcare settings. This comprehensive 42-page eBook teaches you the P.A.C.E. framework — Prepare, Ask, Challenge, Escalate — so you can confidently advocate for your child when it matters most.',
+    features: [
+      { icon: '📄', text: '42-page guide' },
+      { icon: '⚡', text: 'Instant download' },
+      { icon: '🏥', text: 'Healthcare focused' },
+      { icon: '💪', text: 'P.A.C.E. framework' }
+    ],
+    modules: [
+      { title: 'Introduction to Advocacy', lessons: 2, duration: '10 min' },
+      { title: 'Prepare: Know Your Rights', lessons: 3, duration: '15 min' },
+      { title: 'Ask: Communication Strategies', lessons: 3, duration: '15 min' },
+      { title: 'Challenge: Trust Your Instincts', lessons: 3, duration: '15 min' },
+      { title: 'Escalate: When & How', lessons: 2, duration: '10 min' },
+      { title: 'Real Stories & Lessons', lessons: 2, duration: '10 min' }
+    ]
+  }
+];
+
+const BUNDLES = [
+  { id: 'health-safety', name: 'Health & Safety Bundle', desc: 'Sickness + First Aid Courses', price: 189, emoji: '🛡️', courses: ['first-aid', 'sickness'] },
+  { id: 'baby-essentials', name: 'Baby Essentials Bundle', desc: 'Solids + First Aid', price: 155, originalPrice: 185, emoji: '👶', courses: ['first-aid', 'solids'] },
+  { id: 'ultimate', name: 'Ultimate Bundle', desc: 'All Online Courses', price: 302, originalPrice: 434, emoji: '⭐', courses: ['first-aid', 'antenatal', 'solids', 'sickness'] },
+  { id: 'new-parent', name: 'New Parent Bundle', desc: 'First Aid + Antenatal', price: 189, originalPrice: 249, emoji: '💝', courses: ['first-aid', 'antenatal'] }
+];
+
+const PRODUCTS = [
+  { name: 'Medication Bag', price: 50, emoji: '💼', color: '#2C3E50' },
+  { name: 'Cool Packs (Set)', price: 28, emoji: '🧊', color: '#E0E8F5' },
+  { name: 'Resuscitation Mask', price: 25, emoji: '😮‍💨', color: '#FDE8D8' },
+  { name: 'Fresh Food Feeder (2pk)', price: 16, emoji: '🍼', color: '#E8F0E0' },
+  { name: 'Travel Sick Bags (10pk)', price: 12, emoji: '🤢', color: '#F0E0F5' },
+  { name: 'Tracker Pen', price: 5, emoji: '🖊️', color: '#F5D5E0' },
+  { name: 'Shear Scissors', price: 6, emoji: '✂️', color: '#E8E8E8' },
+  { name: 'Gift Card', price: 50, emoji: '🎁', color: '#FFF8F0' }
+];
+
+const FAQS = [
+  { q: 'What types of first aid courses are available?', a: 'We offer Online, Public Group, and Private (at your home) first aid courses across Australia. Each includes CPR, choking response, anaphylaxis, and more.' },
+  { q: 'When should I take the course?', a: 'We recommend taking the course before your baby arrives so you enter parenthood feeling prepared and confident from day one.' },
+  { q: 'Are the courses accredited?', a: 'Our courses are not accredited, though we are a Registered Training Organisation. Our sister company HERO offers accredited workplace training.' },
+  { q: 'What age range does First Aid cover?', a: 'The course targets caregivers of children birth to 8 years, with CPR skills applicable across all ages.' },
+  { q: 'Is the antenatal course suitable for caesarean births?', a: 'Absolutely! It includes specific sections on planned caesarean, caesarean aftercare, and C-section birth plans.' },
+  { q: 'What is the refund policy?', a: 'No refunds on course enrollments, but we work with customers to reschedule if needed. For products, contact us within 2 days for faulty or damaged items.' },
+  { q: 'Do you ship to P.O. Boxes?', a: 'Yes! Orders pack within 48 business hours with courier collection on Mondays and Thursdays.' }
+];
+
+const LESSON_CONTENT = {
+  'first-aid': {
+    0: [
+      { title: 'Welcome to First Aid', duration: '5:30', content: '<h4>Welcome to Your First Aid Journey</h4><p>In this course, you\'ll learn essential skills that could one day save your child\'s life. We\'ll cover everything from basic emergency response to specific scenarios you might encounter as a parent.</p><p>By the end of this course, you\'ll feel confident in your ability to respond to emergencies calmly and effectively.</p><h4>What You\'ll Learn</h4><ul><li>How to assess an emergency situation</li><li>When and how to call 000</li><li>Basic life support for infants and children</li><li>How to manage common injuries</li></ul>' },
+      { title: 'DRSABCD Action Plan', duration: '8:15', content: '<h4>The DRSABCD Action Plan</h4><p>DRSABCD is the foundation of all emergency first aid. It stands for:</p><ul><li><strong>D</strong>anger — Check for dangers to yourself, others, and the patient</li><li><strong>R</strong>esponse — Check if the person is conscious</li><li><strong>S</strong>end for help — Call 000</li><li><strong>A</strong>irway — Open and clear the airway</li><li><strong>B</strong>reathing — Check for breathing</li><li><strong>C</strong>PR — Start CPR if not breathing</li><li><strong>D</strong>efibrillation — Use an AED if available</li></ul><p>Always remember: your safety comes first. You can\'t help anyone if you become a casualty yourself.</p>' },
+      { title: 'Staying Calm in Emergencies', duration: '6:00', content: '<h4>Managing Your Response</h4><p>When your child is hurt or sick, the most natural reaction is panic. But staying calm is one of the most important things you can do.</p><p>Practice these techniques:</p><ul><li>Take three deep breaths before acting</li><li>Speak calmly and reassuringly to your child</li><li>Focus on one step at a time</li><li>Remember your training — you\'ve got this</li></ul>' },
+      { title: 'Setting Up Safe Spaces', duration: '7:20', content: '<h4>Prevention is the Best First Aid</h4><p>The best emergency is one that never happens. In this lesson, we\'ll cover how to make your home safer for your little ones.</p><ul><li>Kitchen safety essentials</li><li>Bathroom hazard checklist</li><li>Living room proofing tips</li><li>Outdoor play area safety</li></ul>' },
+      { title: 'Your First Aid Kit Essentials', duration: '8:00', content: '<h4>Building Your Home First Aid Kit</h4><p>A well-stocked first aid kit is essential for every family. Here\'s what you need:</p><ul><li>Adhesive bandages (various sizes)</li><li>Sterile gauze pads and rolls</li><li>Antiseptic wipes and cream</li><li>Infant/child pain relief (appropriate for age)</li><li>Thermometer</li><li>Tweezers and scissors</li><li>Emergency contact list</li><li>Resuscitation mask</li></ul>' }
+    ],
+    1: [
+      { title: 'Infant CPR Overview', duration: '10:00', content: '<h4>CPR for Infants (Under 1 Year)</h4><p>Infant CPR differs from adult CPR. Key points to remember:</p><ul><li>Use two fingers (not your whole hand) for chest compressions</li><li>Compress approximately one-third of the chest depth</li><li>Give 30 compressions then 2 breaths</li><li>Cover both mouth AND nose for rescue breaths</li></ul><p>The compression rate should be 100-120 per minute — roughly the beat of "Staying Alive".</p>' },
+      { title: 'Child CPR Technique', duration: '9:30', content: '<h4>CPR for Children (1-8 Years)</h4><p>For children over one year, the technique changes slightly. You\'ll use one hand (or two for larger children) placed on the lower half of the breastbone.</p><ul><li>Push hard and fast: 30 compressions, then 2 breaths</li><li>Compress about one-third of the chest depth</li><li>Allow full chest recoil between compressions</li><li>Minimize interruptions to compressions</li></ul>' },
+      { title: 'Rescue Breathing', duration: '7:00', content: '<h4>How to Give Rescue Breaths</h4><p>Effective rescue breaths can mean the difference between life and death. This lesson covers proper head tilt, chin lift technique, and how to deliver breaths that actually inflate the lungs.</p>' },
+      { title: 'Using an AED', duration: '6:45', content: '<h4>Automated External Defibrillator</h4><p>AEDs are designed to be used by anyone. They give voice instructions and will only deliver a shock if needed. Learn where to find them and how to use them confidently.</p>' },
+      { title: 'Practice Scenarios', duration: '8:00', content: '<h4>Put It Into Practice</h4><p>The best way to retain CPR skills is through practice. We recommend practicing on a pillow or cushion to build muscle memory. Run through these scenarios mentally and physically.</p>' },
+      { title: 'CPR Assessment', duration: '5:00', content: '<h4>Test Your Knowledge</h4><p>Complete this module\'s assessment to ensure you\'ve mastered the key CPR techniques. Review any areas you\'re unsure about.</p>' }
+    ]
+  },
+  'antenatal': {
+    0: [
+      { title: 'Welcome & Course Overview', duration: '4:00', content: '<h4>Welcome to Your Birth Journey</h4><p>Congratulations! Whether you\'re planning your first birth or preparing for another, this course will give you the knowledge and confidence to make informed decisions throughout your pregnancy, birth, and beyond.</p>' },
+      { title: 'Your Changing Body: First Trimester', duration: '12:00', content: '<h4>First Trimester (Weeks 1-12)</h4><p>Your body is going through incredible changes. In this lesson, we cover what\'s happening week by week, common symptoms, and how to manage them. From morning sickness to fatigue, we\'ve got you covered.</p>' },
+      { title: 'Second Trimester Changes', duration: '10:00', content: '<h4>Second Trimester (Weeks 13-26)</h4><p>Often called the "golden trimester," the second trimester brings its own set of changes and milestones. Learn about baby\'s development, your changing body, and important tests and scans.</p>' },
+      { title: 'Third Trimester & Preparing', duration: '11:00', content: '<h4>Third Trimester (Weeks 27-40+)</h4><p>The home stretch! We cover what to expect in the final weeks, nesting instincts, signs of labour approaching, and getting everything ready for baby\'s arrival.</p>' },
+      { title: 'Prenatal Appointments Guide', duration: '7:00', content: '<h4>Navigating Your Appointments</h4><p>From your first GP visit to regular midwife check-ups, ultrasounds, and specialist appointments — know what to expect and what questions to ask.</p>' },
+      { title: 'Common Concerns & When to Worry', duration: '8:00', content: '<h4>When to Call Your Care Provider</h4><p>Some symptoms are perfectly normal, while others need immediate attention. Learn the warning signs and trust your instincts.</p>' },
+      { title: 'Pregnancy Nutrition Essentials', duration: '9:00', content: '<h4>Eating Well for Two</h4><p>What to eat, what to avoid, and how to manage cravings. Plus, essential supplements and nutrients for a healthy pregnancy.</p>' },
+      { title: 'Exercise & Movement', duration: '7:30', content: '<h4>Staying Active During Pregnancy</h4><p>Safe exercises, pelvic floor work, and staying comfortable as your body changes. Movement is one of the best things you can do!</p>' }
+    ]
+  },
+  'solids': {
+    0: [
+      { title: 'Is Your Baby Ready?', duration: '6:00', content: '<h4>Signs of Readiness</h4><p>Not every baby is ready at exactly 6 months. Learn the developmental signs that indicate your baby is ready to start their solid food journey.</p><ul><li>Can sit upright with minimal support</li><li>Has lost the tongue-thrust reflex</li><li>Shows interest in food</li><li>Can bring objects to their mouth</li></ul>' },
+      { title: 'Equipment You Need', duration: '5:00', content: '<h4>Getting Set Up for Solids</h4><p>From highchairs to bibs, spoons to bowls — here\'s what you actually need (and what you can skip).</p>' },
+      { title: 'Safety First', duration: '7:00', content: '<h4>Keeping Mealtimes Safe</h4><p>Safety is paramount when introducing solids. This covers proper seating, supervision, food sizes and shapes, and what foods to avoid.</p>' }
+    ]
+  },
+  'sickness': {
+    0: [
+      { title: 'Understanding Normal vs Concerning', duration: '8:00', content: '<h4>When to Worry, When to Wait</h4><p>As a parent, it can be hard to know what\'s normal and what needs medical attention. This lesson gives you a framework for assessing your child\'s symptoms and making confident decisions.</p>' },
+      { title: 'Taking Temperature Correctly', duration: '5:30', content: '<h4>Getting an Accurate Reading</h4><p>Different thermometer types, best practices for each age group, and what the numbers actually mean.</p>' },
+      { title: 'Managing Fever at Home', duration: '7:00', content: '<h4>Fever Management</h4><p>A fever is your body\'s natural defense mechanism. Learn when to treat, when to monitor, and when to seek medical help.</p>' },
+      { title: 'Medication Safety & Dosing', duration: '6:30', content: '<h4>Giving Medication Safely</h4><p>Correct dosing, timing, and administration of common children\'s medications. Plus: medication tracking tips.</p>' }
+    ]
+  },
+  'advocation': {
+    0: [
+      { title: 'Why Advocacy Matters', duration: '5:00', content: '<h4>The Importance of Parent Advocacy</h4><p>You know your child better than anyone. This lesson explores why your voice matters in healthcare settings and how speaking up can lead to better outcomes.</p>' },
+      { title: 'The P.A.C.E. Framework', duration: '8:00', content: '<h4>Prepare, Ask, Challenge, Escalate</h4><p>The P.A.C.E. framework gives you a structured approach to advocating effectively in any healthcare situation. We\'ll break down each step with real-world examples.</p>' }
+    ]
+  }
+};
+
+// ========== STATE ==========
+let cart = [];
+let enrolled = [];
+let courseProgress = {};
+let lessonsDone = {};
+let screenStack = ['screen-home'];
+let currentTab = 'home';
+
+// ========== NAVIGATION ==========
+function showScreen(screenId, addToStack = true) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active', 'beneath');
+  });
+  if (addToStack && screenStack[screenStack.length - 1] !== screenId) {
+    screenStack.push(screenId);
+  }
+  document.getElementById(screenId).classList.add('active');
+}
+
+function goBack() {
+  if (screenStack.length > 1) {
+    screenStack.pop();
+    const prev = screenStack[screenStack.length - 1];
+    showScreen(prev, false);
+  }
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+
+  const screenMap = { home: 'screen-home', courses: 'screen-courses', learn: 'screen-learn', profile: 'screen-profile' };
+  screenStack = [screenMap[tab]];
+
+  if (tab === 'courses') renderCoursesList();
+  if (tab === 'learn') renderLearnScreen();
+  if (tab === 'profile') renderProfile();
+
+  showScreen(screenMap[tab], false);
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.innerHTML = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ========== RENDER FUNCTIONS ==========
+function renderFeatured() {
+  const el = document.getElementById('featuredScroll');
+  el.innerHTML = COURSES.map(c => `
+    <div class="course-card" onclick="showCourseDetail('${c.id}')">
+      <div class="course-card-img" style="background: ${c.color};">${c.emoji}</div>
+      <div class="course-card-body">
+        <div class="course-card-title">${c.shortName} Course</div>
+        <div class="course-card-meta">⭐ ${c.rating} (${c.reviews})</div>
+        <div class="course-card-price">
+          <span class="price-current">$${c.price}</span>
+          ${c.originalPrice ? `<span class="price-original">$${c.originalPrice}</span>` : ''}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderBundles() {
+  const el = document.getElementById('bundlesList');
+  el.innerHTML = BUNDLES.map(b => `
+    <div class="bundle-card" onclick="showBundleDetail('${b.id}')">
+      <div class="bundle-icon">${b.emoji}</div>
+      <div class="bundle-info">
+        <div class="bundle-name">${b.name}</div>
+        <div class="bundle-desc">${b.desc}</div>
+      </div>
+      <div class="bundle-price">$${b.price}</div>
+    </div>
+  `).join('');
+}
+
+function renderCoursesList(filter = 'all') {
+  const el = document.getElementById('coursesList');
+  let items = [];
+
+  if (filter === 'all' || filter === 'course') {
+    items.push(...COURSES.filter(c => filter === 'all' || c.type === filter));
+  }
+  if (filter === 'all' || filter === 'bundle') {
+    items.push(...BUNDLES.map(b => ({
+      ...b, type: 'bundle', rating: 4.8, reviews: 50,
+      desc: b.desc, emoji: b.emoji, color: '#FFF5EB',
+      badge: b.originalPrice ? 'Save $' + (b.originalPrice - b.price) : null,
+      badgeClass: 'badge-sage'
+    })));
+  }
+  if (filter === 'ebook') {
+    items = COURSES.filter(c => c.type === 'ebook');
+  }
+
+  el.innerHTML = items.map(c => `
+    <div class="course-list-card" onclick="${c.type === 'bundle' ? `showBundleDetail('${c.id}')` : `showCourseDetail('${c.id}')`}">
+      <div class="course-list-img" style="background: ${c.color || '#FFF5EB'};">
+        ${c.badge ? `<span class="badge ${c.badgeClass || 'badge-pink'}">${c.badge}</span>` : ''}
+        ${c.emoji}
+      </div>
+      <div class="course-list-body">
+        <div class="course-list-title">${c.name}</div>
+        <div class="course-list-desc">${c.desc}</div>
+        <div class="course-list-footer">
+          <div class="course-list-rating"><span class="star">⭐</span> ${c.rating} (${c.reviews})</div>
+          <div class="course-card-price">
+            <span class="price-current">$${c.price}</span>
+            ${c.originalPrice ? `<span class="price-original">$${c.originalPrice}</span>` : ''}
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterCourses(filter, btn) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderCoursesList(filter);
+}
+
+function showCourseDetail(id) {
+  const c = COURSES.find(x => x.id === id);
+  if (!c) return;
+
+  const isEnrolled = enrolled.includes(id);
+  const el = document.getElementById('courseDetailContent');
+
+  el.innerHTML = `
+    <div class="course-detail-hero" style="background: ${c.color};">
+      <button class="nav-back" onclick="goBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      ${c.emoji}
+    </div>
+    <div class="course-detail-content">
+      ${c.badge ? `<span class="badge ${c.badgeClass}" style="margin-bottom: 8px;">${c.badge}</span>` : ''}
+      <h1 class="course-detail-title">${c.name}</h1>
+      <div class="course-detail-rating">
+        <span class="rating-stars">⭐⭐⭐⭐⭐</span>
+        <span class="rating-text">${c.rating} (${c.reviews} reviews)</span>
+      </div>
+      <p class="course-detail-desc">${c.longDesc}</p>
+
+      <div class="course-features">
+        ${c.features.map(f => `
+          <div class="feature-item">
+            <span class="feature-icon">${f.icon}</span>
+            <span class="feature-text">${f.text}</span>
+          </div>
+        `).join('')}
+      </div>
+
+      <h3 class="section-title">Course Modules</h3>
+      <div class="course-modules">
+        ${c.modules.map((m, i) => `
+          <div class="module-item">
+            <div class="module-num">${i + 1}</div>
+            <div class="module-info">
+              <div class="module-title">${m.title}</div>
+              <div class="module-meta">${m.lessons} lessons · ${m.duration}</div>
+            </div>
+            ${isEnrolled ? '✅' : '<span class="module-lock">🔒</span>'}
+          </div>
+        `).join('')}
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 16px; padding: 16px 0; border-top: 1px solid var(--gray-light);">
+        <div style="flex: 1;">
+          <div style="font-size: 12px; color: var(--gray);">${c.originalPrice ? 'Sale Price' : 'Price'}</div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 28px; font-weight: 700; color: var(--rose);">$${c.price}</span>
+            ${c.originalPrice ? `<span style="font-size: 16px; color: var(--gray); text-decoration: line-through;">$${c.originalPrice}</span>` : ''}
+          </div>
+        </div>
+        ${isEnrolled
+          ? `<button class="btn btn-sage" onclick="openCourseLearning('${c.id}')">Continue Learning</button>`
+          : `<button class="btn btn-primary" onclick="addToCart('${c.id}')">Add to Cart</button>`
+        }
+      </div>
+    </div>
+  `;
+
+  showScreen('screen-course-detail');
+}
+
+function showBundleDetail(id) {
+  const b = BUNDLES.find(x => x.id === id);
+  if (!b) return;
+
+  const bundleCourses = b.courses.map(cid => COURSES.find(c => c.id === cid));
+  const el = document.getElementById('courseDetailContent');
+
+  el.innerHTML = `
+    <div class="course-detail-hero" style="background: linear-gradient(135deg, var(--pink-light), var(--peach));">
+      <button class="nav-back" onclick="goBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      ${b.emoji}
+    </div>
+    <div class="course-detail-content">
+      ${b.originalPrice ? `<span class="badge badge-sage" style="margin-bottom: 8px;">Save $${b.originalPrice - b.price}</span>` : ''}
+      <h1 class="course-detail-title">${b.name}</h1>
+      <p class="course-detail-desc">${b.desc}. Get everything you need in one package at a discounted price.</p>
+
+      <h3 class="section-title">Included Courses</h3>
+      ${bundleCourses.map(c => `
+        <div style="display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--gray-light); align-items: center;">
+          <div style="width: 48px; height: 48px; border-radius: 12px; background: ${c.color}; display: flex; align-items: center; justify-content: center; font-size: 24px;">${c.emoji}</div>
+          <div style="flex: 1;">
+            <div style="font-weight: 600; color: var(--navy); font-size: 14px;">${c.name}</div>
+            <div style="font-size: 12px; color: var(--gray);">${c.modules.length} modules · ⭐ ${c.rating}</div>
+          </div>
+          <div style="color: var(--gray); text-decoration: line-through; font-size: 13px;">$${c.price}</div>
+        </div>
+      `).join('')}
+
+      <div style="display: flex; align-items: center; gap: 16px; padding: 20px 0;">
+        <div style="flex: 1;">
+          <div style="font-size: 12px; color: var(--gray);">Bundle Price</div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 28px; font-weight: 700; color: var(--rose);">$${b.price}</span>
+            ${b.originalPrice ? `<span style="font-size: 16px; color: var(--gray); text-decoration: line-through;">$${b.originalPrice}</span>` : ''}
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="addBundleToCart('${b.id}')">Add Bundle</button>
+      </div>
+    </div>
+  `;
+
+  showScreen('screen-course-detail');
+}
+
+// ========== CART ==========
+function addToCart(courseId) {
+  if (enrolled.includes(courseId)) {
+    showToast('📚 Already enrolled in this course');
+    return;
+  }
+  if (cart.find(c => c.id === courseId)) {
+    showToast('🛒 Already in your cart');
+    return;
+  }
+  const course = COURSES.find(c => c.id === courseId);
+  cart.push({ id: course.id, name: course.name, price: course.price, emoji: course.emoji, color: course.color, type: 'course' });
+  showToast(`✅ ${course.shortName} added to cart`);
+  renderCart();
+  showScreen('screen-cart');
+}
+
+function addBundleToCart(bundleId) {
+  const b = BUNDLES.find(x => x.id === bundleId);
+  if (cart.find(c => c.id === bundleId)) {
+    showToast('🛒 Already in your cart');
+    return;
+  }
+  cart.push({ id: b.id, name: b.name, price: b.price, emoji: b.emoji, color: '#FFF5EB', type: 'bundle', courses: b.courses });
+  showToast(`✅ ${b.name} added to cart`);
+  renderCart();
+  showScreen('screen-cart');
+}
+
+function removeFromCart(idx) {
+  cart.splice(idx, 1);
+  renderCart();
+}
+
+function renderCart() {
+  const itemsEl = document.getElementById('cartItems');
+  const summaryEl = document.getElementById('cartSummary');
+
+  if (cart.length === 0) {
+    itemsEl.innerHTML = `
+      <div style="text-align: center; padding: 60px 20px;">
+        <div style="font-size: 48px; margin-bottom: 16px;">🛒</div>
+        <h3 style="font-family: 'Playfair Display', serif; color: var(--navy); margin-bottom: 8px;">Your cart is empty</h3>
+        <p style="font-size: 14px; color: var(--gray); margin-bottom: 20px;">Browse our courses and find the right one for you.</p>
+        <button class="btn btn-primary" onclick="switchTab('courses')">Browse Courses</button>
+      </div>
+    `;
+    summaryEl.innerHTML = '';
+    return;
+  }
+
+  itemsEl.innerHTML = cart.map((item, i) => `
+    <div class="checkout-item">
+      <div class="checkout-item-img" style="background: ${item.color};">${item.emoji}</div>
+      <div class="checkout-item-info">
+        <div class="checkout-item-name">${item.name}</div>
+        <div class="checkout-item-desc">${item.type === 'bundle' ? 'Course Bundle' : 'Online Course'}</div>
+      </div>
+      <div class="checkout-item-price">$${item.price}</div>
+      <button class="checkout-remove" onclick="removeFromCart(${i})">✕</button>
+    </div>
+  `).join('');
+
+  const total = cart.reduce((s, c) => s + c.price, 0);
+  summaryEl.innerHTML = `
+    <div class="checkout-summary">
+      <div class="summary-row"><span>Subtotal</span><span>$${total}</span></div>
+      <div class="summary-row"><span>Tax</span><span>$0</span></div>
+      <div class="summary-row total"><span>Total</span><span class="price">$${total} AUD</span></div>
+    </div>
+  `;
+}
+
+function completePurchase() {
+  if (cart.length === 0) return;
+
+  cart.forEach(item => {
+    if (item.type === 'bundle' && item.courses) {
+      item.courses.forEach(cid => {
+        if (!enrolled.includes(cid)) {
+          enrolled.push(cid);
+          courseProgress[cid] = 0;
+          lessonsDone[cid] = {};
+        }
+      });
+    } else {
+      if (!enrolled.includes(item.id)) {
+        enrolled.push(item.id);
+        courseProgress[item.id] = 0;
+        lessonsDone[item.id] = {};
+      }
+    }
+  });
+
+  cart = [];
+  document.getElementById('successOverlay').classList.add('show');
+}
+
+function goToLearning() {
+  document.getElementById('successOverlay').classList.remove('show');
+  switchTab('learn');
+}
+
+function closeSuccess() {
+  document.getElementById('successOverlay').classList.remove('show');
+  switchTab('home');
+}
+
+// ========== LEARNING PLATFORM ==========
+function renderLearnScreen() {
+  const el = document.getElementById('learnContent');
+
+  if (enrolled.length === 0) {
+    el.innerHTML = `
+      <div style="text-align: center; padding: 60px 20px;">
+        <div style="font-size: 48px; margin-bottom: 16px;">🎓</div>
+        <h3 style="font-family: 'Playfair Display', serif; color: var(--navy); margin-bottom: 8px;">No Courses Yet</h3>
+        <p style="font-size: 14px; color: var(--gray); margin-bottom: 20px;">Enrol in a course to start your learning journey.</p>
+        <button class="btn btn-primary" onclick="switchTab('courses')">Browse Courses</button>
+      </div>
+    `;
+    return;
+  }
+
+  const lastCourse = COURSES.find(c => c.id === enrolled[enrolled.length - 1]);
+  const progress = getProgress(lastCourse.id);
+
+  let html = `
+    <div class="learn-progress-card" onclick="openCourseLearning('${lastCourse.id}')" style="cursor: pointer;">
+      <div class="learn-progress-title">Continue Learning</div>
+      <div class="learn-progress-course">${lastCourse.name}</div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: ${progress}%;"></div></div>
+      <div class="progress-text">${progress}% complete</div>
+    </div>
+    <div class="section-padding" style="margin: 16px 0 8px;"><h3 class="section-title">My Courses</h3></div>
+  `;
+
+  enrolled.forEach(cid => {
+    const c = COURSES.find(x => x.id === cid);
+    if (!c) return;
+    const p = getProgress(cid);
+    html += `
+      <div class="enrolled-course" onclick="openCourseLearning('${c.id}')">
+        <div class="enrolled-icon" style="background: ${c.color};">${c.emoji}</div>
+        <div class="enrolled-info">
+          <div class="enrolled-name">${c.name}</div>
+          <div class="enrolled-meta">${c.modules.length} modules · ${p}% done</div>
+          <div class="enrolled-progress"><div class="enrolled-progress-fill" style="width: ${p}%;"></div></div>
+        </div>
+        <span class="enrolled-arrow">›</span>
+      </div>
+    `;
+  });
+
+  el.innerHTML = html;
+}
+
+function getProgress(courseId) {
+  if (!lessonsDone[courseId]) return 0;
+  const course = COURSES.find(c => c.id === courseId);
+  const totalLessons = course.modules.reduce((s, m) => s + m.lessons, 0);
+  const done = Object.keys(lessonsDone[courseId]).length;
+  return Math.round((done / totalLessons) * 100);
+}
+
+function openCourseLearning(courseId) {
+  const c = COURSES.find(x => x.id === courseId);
+  if (!c) return;
+
+  const el = document.getElementById('courseLearnContent');
+  let html = `
+    <div style="background: ${c.color}; padding: 20px; padding-top: 16px;">
+      <div class="nav-header" style="padding: 0; margin-bottom: 12px;">
+        <button class="nav-back" onclick="goBack()" style="background: rgba(255,255,255,0.8);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <span class="nav-title">${c.shortName} Course</span>
+      </div>
+      <div style="text-align: center; font-size: 48px; margin-bottom: 8px;">${c.emoji}</div>
+      <div style="text-align: center;">
+        <div style="font-size: 13px; color: var(--charcoal); opacity: 0.7;">${getProgress(courseId)}% Complete</div>
+        <div class="progress-bar-bg" style="margin: 8px auto; max-width: 200px;">
+          <div class="progress-bar-fill" style="width: ${getProgress(courseId)}%; background: var(--rose);"></div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  let lessonIndex = 0;
+  c.modules.forEach((m, mi) => {
+    html += `
+      <div style="padding: 14px 20px; background: var(--cream); font-weight: 600; font-size: 14px; color: var(--navy); border-bottom: 1px solid var(--gray-light);">
+        Module ${mi + 1}: ${m.title}
+        <span style="float: right; font-weight: 400; font-size: 12px; color: var(--gray);">${m.duration}</span>
+      </div>
+    `;
+
+    const content = LESSON_CONTENT[courseId] && LESSON_CONTENT[courseId][mi];
+    const lessonCount = content ? content.length : m.lessons;
+
+    for (let li = 0; li < lessonCount; li++) {
+      const lessonKey = `${mi}-${li}`;
+      const isDone = lessonsDone[courseId] && lessonsDone[courseId][lessonKey];
+      const lessonData = content && content[li];
+      const title = lessonData ? lessonData.title : `Lesson ${li + 1}`;
+      const dur = lessonData ? lessonData.duration : `${4 + Math.floor(Math.random() * 8)}:00`;
+
+      html += `
+        <div class="lesson-list-item" onclick="openLesson('${courseId}', ${mi}, ${li})">
+          <div class="lesson-check ${isDone ? 'done' : ''}">
+            ${isDone ? '✓' : ''}
+          </div>
+          <div class="lesson-list-info">
+            <div class="lesson-list-title">${title}</div>
+            <div class="lesson-list-dur">📹 ${dur}</div>
+          </div>
+          <span style="color: var(--gray);">›</span>
+        </div>
+      `;
+      lessonIndex++;
+    }
+  });
+
+  el.innerHTML = html;
+  showScreen('screen-course-learn');
+}
+
+function openLesson(courseId, moduleIdx, lessonIdx) {
+  const c = COURSES.find(x => x.id === courseId);
+  const module = c.modules[moduleIdx];
+  const content = LESSON_CONTENT[courseId] && LESSON_CONTENT[courseId][moduleIdx];
+  const lesson = content && content[lessonIdx];
+
+  const title = lesson ? lesson.title : `Lesson ${lessonIdx + 1}`;
+  const duration = lesson ? lesson.duration : '6:00';
+  const body = lesson ? lesson.content : `<h4>${title}</h4><p>This lesson covers important aspects of ${module.title.toLowerCase()}. Watch the video above and follow along with the practical demonstrations.</p><p>Take notes as you go and don't hesitate to replay any sections you'd like to review.</p><ul><li>Key concept overview</li><li>Practical demonstration</li><li>Step-by-step walkthrough</li><li>Summary and key takeaways</li></ul>`;
+
+  const lessonKey = `${moduleIdx}-${lessonIdx}`;
+  const isDone = lessonsDone[courseId] && lessonsDone[courseId][lessonKey];
+
+  const el = document.getElementById('lessonContent');
+  el.innerHTML = `
+    <div class="lesson-video" style="background: linear-gradient(135deg, #1a1a2e, #16213e);">
+      <button class="nav-back" onclick="goBack()" style="position: absolute; top: 12px; left: 16px; background: rgba(255,255,255,0.15);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button class="play-btn" onclick="this.innerHTML='⏸️'; this.style.background='rgba(255,255,255,0.3)';">
+        <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </button>
+      <div class="video-duration">${duration}</div>
+    </div>
+    <div class="lesson-content">
+      <div class="lesson-module-name">Module ${moduleIdx + 1}: ${module.title}</div>
+      <h2 class="lesson-title">${title}</h2>
+      <div class="lesson-text">${body}</div>
+    </div>
+    <div class="lesson-nav">
+      ${lessonIdx > 0 || moduleIdx > 0 ? `<button class="btn btn-outline btn-sm" onclick="navigateLesson('${courseId}', ${moduleIdx}, ${lessonIdx}, -1)">← Previous</button>` : '<div></div>'}
+      <button class="btn ${isDone ? 'btn-sage' : 'btn-primary'} btn-sm" onclick="markComplete('${courseId}', ${moduleIdx}, ${lessonIdx})">
+        ${isDone ? '✓ Completed' : 'Mark Complete'}
+      </button>
+      <button class="btn btn-outline btn-sm" onclick="navigateLesson('${courseId}', ${moduleIdx}, ${lessonIdx}, 1)">Next →</button>
+    </div>
+  `;
+
+  showScreen('screen-lesson');
+}
+
+function markComplete(courseId, moduleIdx, lessonIdx) {
+  const key = `${moduleIdx}-${lessonIdx}`;
+  if (!lessonsDone[courseId]) lessonsDone[courseId] = {};
+  lessonsDone[courseId][key] = true;
+  showToast('✅ Lesson completed!');
+  openLesson(courseId, moduleIdx, lessonIdx);
+}
+
+function navigateLesson(courseId, moduleIdx, lessonIdx, direction) {
+  const c = COURSES.find(x => x.id === courseId);
+  const content = LESSON_CONTENT[courseId] && LESSON_CONTENT[courseId][moduleIdx];
+  const lessonCount = content ? content.length : c.modules[moduleIdx].lessons;
+
+  let newModule = moduleIdx;
+  let newLesson = lessonIdx + direction;
+
+  if (newLesson >= lessonCount) {
+    newModule++;
+    newLesson = 0;
+    if (newModule >= c.modules.length) return;
+  } else if (newLesson < 0) {
+    newModule--;
+    if (newModule < 0) return;
+    const prevContent = LESSON_CONTENT[courseId] && LESSON_CONTENT[courseId][newModule];
+    newLesson = (prevContent ? prevContent.length : c.modules[newModule].lessons) - 1;
+  }
+
+  openLesson(courseId, newModule, newLesson);
+}
+
+// ========== PRODUCTS ==========
+function renderProducts() {
+  const el = document.getElementById('productGrid');
+  el.innerHTML = PRODUCTS.map(p => `
+    <div class="product-card" onclick="showToast('🛒 ${p.name} — coming soon!')">
+      <div class="product-card-img" style="background: ${p.color};">${p.emoji}</div>
+      <div class="product-card-body">
+        <div class="product-card-name">${p.name}</div>
+        <div class="product-card-price">$${p.price}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ========== QUIZ ==========
+const QUIZ_QUESTIONS = [
+  {
+    q: 'What best describes your stage?',
+    options: ['Currently pregnant', 'Baby under 6 months', 'Baby 6-12 months', 'Toddler 1-3 years', 'Child 3+ years']
+  },
+  {
+    q: 'What concerns you most?',
+    options: ['Emergency first aid skills', 'Birth preparation', 'Starting solid foods', 'Managing childhood illness', 'Healthcare advocacy']
+  },
+  {
+    q: 'What\'s your learning style?',
+    options: ['Video courses I can pause & rewind', 'Quick reading materials', 'Comprehensive deep dives', 'Practical hands-on training']
+  }
+];
+
+let quizStep = -1;
+let quizAnswers = [];
+
+function startQuiz() {
+  quizStep = -1;
+  quizAnswers = [];
+  renderQuiz();
+  showScreen('screen-quiz');
+}
+
+function renderQuiz() {
+  const el = document.getElementById('quizContent');
+
+  if (quizStep === -1) {
+    el.innerHTML = `
+      <div class="quiz-intro">
+        <div class="quiz-intro-icon">🧭</div>
+        <h2 class="section-title">Find Your Perfect Course</h2>
+        <p style="color: var(--gray); font-size: 14px; line-height: 1.6; margin-bottom: 24px;">Answer a few quick questions and we'll recommend the best courses for your parenting journey.</p>
+        <button class="btn btn-primary btn-full" onclick="quizStep=0; renderQuiz();">Let's Go!</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (quizStep >= QUIZ_QUESTIONS.length) {
+    showQuizResult();
+    return;
+  }
+
+  const q = QUIZ_QUESTIONS[quizStep];
+  el.innerHTML = `
+    <div class="quiz-question">
+      <div class="quiz-q-num">Question ${quizStep + 1} of ${QUIZ_QUESTIONS.length}</div>
+      <div class="progress-bar-bg" style="margin-bottom: 24px;"><div class="progress-bar-fill" style="width: ${((quizStep + 1) / QUIZ_QUESTIONS.length) * 100}%; background: var(--rose);"></div></div>
+      <div class="quiz-q-text">${q.q}</div>
+      <div style="padding: 0 20px;">
+        ${q.options.map((opt, i) => `
+          <button class="quiz-option" onclick="selectQuizAnswer(${i})">${opt}</button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function selectQuizAnswer(idx) {
+  quizAnswers.push(idx);
+  quizStep++;
+  renderQuiz();
+}
+
+function showQuizResult() {
+  let recommended = [];
+
+  if (quizAnswers[0] === 0) recommended.push('antenatal');
+  if (quizAnswers[0] >= 1 && quizAnswers[0] <= 2) recommended.push('solids');
+  if (quizAnswers[1] === 0) recommended.push('first-aid');
+  if (quizAnswers[1] === 1) recommended.push('antenatal');
+  if (quizAnswers[1] === 2) recommended.push('solids');
+  if (quizAnswers[1] === 3) recommended.push('sickness');
+  if (quizAnswers[1] === 4) recommended.push('advocation');
+
+  recommended.push('first-aid');
+  recommended = [...new Set(recommended)].slice(0, 3);
+
+  const courses = recommended.map(id => COURSES.find(c => c.id === id));
+
+  const el = document.getElementById('quizContent');
+  el.innerHTML = `
+    <div style="text-align: center; padding: 24px 20px;">
+      <div style="font-size: 48px; margin-bottom: 12px;">🎯</div>
+      <h2 class="section-title">Your Recommendations</h2>
+      <p style="font-size: 14px; color: var(--gray); margin-bottom: 24px;">Based on your answers, here are the courses we recommend:</p>
+    </div>
+    ${courses.map(c => `
+      <div class="course-list-card" onclick="showCourseDetail('${c.id}')" style="margin: 0 20px 12px;">
+        <div class="course-list-img" style="background: ${c.color}; height: 100px;">
+          ${c.badge ? `<span class="badge ${c.badgeClass}">${c.badge}</span>` : ''}
+          ${c.emoji}
+        </div>
+        <div class="course-list-body">
+          <div class="course-list-title">${c.name}</div>
+          <div class="course-list-desc">${c.desc}</div>
+          <div class="course-list-footer">
+            <div class="course-list-rating"><span class="star">⭐</span> ${c.rating}</div>
+            <span class="price-current">$${c.price}</span>
+          </div>
+        </div>
+      </div>
+    `).join('')}
+    <div style="padding: 20px; text-align: center;">
+      <button class="btn btn-outline btn-full" onclick="startQuiz()">Retake Quiz</button>
+    </div>
+  `;
+}
+
+// ========== PROFILE ==========
+function renderProfile() {
+  const el = document.getElementById('profileContent');
+  el.innerHTML = `
+    <div class="profile-header">
+      <div class="profile-avatar">TH</div>
+      <h2 class="profile-name">Tiny Hearts Parent</h2>
+      <p class="profile-email">parent@tinyhearts.com</p>
+    </div>
+    <div class="profile-stats-row">
+      <div class="profile-stat">
+        <div class="profile-stat-num">${enrolled.length}</div>
+        <div class="profile-stat-label">Courses</div>
+      </div>
+      <div class="profile-stat">
+        <div class="profile-stat-num">${Object.values(lessonsDone).reduce((s, d) => s + Object.keys(d).length, 0)}</div>
+        <div class="profile-stat-label">Lessons Done</div>
+      </div>
+      <div class="profile-stat">
+        <div class="profile-stat-num">0</div>
+        <div class="profile-stat-label">Certificates</div>
+      </div>
+    </div>
+
+    <div class="profile-menu-item" onclick="showScreen('screen-about')">
+      <div class="profile-menu-icon" style="background: var(--pink-light);">💕</div>
+      <span class="profile-menu-text">About Tiny Hearts</span>
+      <span class="profile-menu-arrow">›</span>
+    </div>
+    <div class="profile-menu-item" onclick="showScreen('screen-faq')">
+      <div class="profile-menu-icon" style="background: #E8F0E0;">❓</div>
+      <span class="profile-menu-text">FAQs</span>
+      <span class="profile-menu-arrow">›</span>
+    </div>
+    <div class="profile-menu-item" onclick="showToast('📧 Contact: hello@tinyhearts.com')">
+      <div class="profile-menu-icon" style="background: #FDE8D8;">📧</div>
+      <span class="profile-menu-text">Contact Support</span>
+      <span class="profile-menu-arrow">›</span>
+    </div>
+    <div class="profile-menu-item" onclick="showToast('⚙️ Settings coming soon!')">
+      <div class="profile-menu-icon" style="background: #E0E8F5;">⚙️</div>
+      <span class="profile-menu-text">Settings</span>
+      <span class="profile-menu-arrow">›</span>
+    </div>
+    <div class="profile-menu-item" onclick="showToast('🔔 Notifications coming soon!')">
+      <div class="profile-menu-icon" style="background: #F0E0F5;">🔔</div>
+      <span class="profile-menu-text">Notifications</span>
+      <span class="profile-menu-arrow">›</span>
+    </div>
+
+    <div style="padding: 20px; text-align: center;">
+      <p style="font-size: 12px; color: var(--gray);">Tiny Hearts Education © 2024<br>Version 1.0.0</p>
+    </div>
+  `;
+}
+
+// ========== FAQ ==========
+function renderFAQ() {
+  const el = document.getElementById('faqContent');
+  el.innerHTML = FAQS.map((faq, i) => `
+    <div style="border-bottom: 1px solid var(--gray-light); padding: 16px 0;">
+      <div style="font-weight: 600; font-size: 14px; color: var(--navy); cursor: pointer; display: flex; justify-content: space-between; align-items: center;"
+           onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'; this.querySelector('span').textContent = this.nextElementSibling.style.display === 'none' ? '+' : '−';">
+        ${faq.q} <span style="font-size: 20px; color: var(--rose);">+</span>
+      </div>
+      <div style="display: none; font-size: 13px; color: var(--charcoal); line-height: 1.6; padding-top: 8px;">${faq.a}</div>
+    </div>
+  `).join('');
+}
+
+// ========== TIME ==========
+function updateTime() {
+  const now = new Date();
+  document.getElementById('statusTime').textContent =
+    now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: false });
+}
+
+// ========== INIT ==========
+function init() {
+  updateTime();
+  setInterval(updateTime, 30000);
+  renderFeatured();
+  renderBundles();
+  renderCoursesList();
+  renderProducts();
+  renderFAQ();
+  renderProfile();
+  renderLearnScreen();
+  renderCart();
+}
+
+init();
+</script>
+</body>
+</html>
